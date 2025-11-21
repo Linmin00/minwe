@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Moderación - Minwe</title>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgQzIypSMmBOgoZTJkor-ihKa209raUDs",
+      authDomain: "minwe-8181.firebaseapp.com",
+      projectId: "minwe-8181",
+      storageBucket: "minwe-8181.firebasestorage.app",
+      messagingSenderId: "760760727664",
+      appId: "1:760760727664:web:731c6fd8d6794de0861cb5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const adminEmail = "linmin0uo@gmail.com";
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return (window.location.href = "login.html");
+      if (user.email !== adminEmail) return (document.body.innerHTML = "<h2>No tienes permiso para ver este panel.</h2>");
+
+      document.getElementById("adminEmail").innerText = user.email;
+      cargarUsuarios();
+    });
+
+    async function cargarUsuarios() {
+      const lista = document.getElementById("usuariosLista");
+      lista.innerHTML = "Cargando...";
+
+      const usersRef = collection(db, "users");
+      const snapshot = await getDocs(usersRef);
+
+      lista.innerHTML = "";
+
+      snapshot.forEach((docu) => {
+        const data = docu.data();
+
+        const div = document.createElement("div");
+        div.className = "usuario-item";
+        div.innerHTML = `
+          <strong>${data.username || "(sin nombre)"}</strong> — ${docu.id}<br>
+          <button onclick="verUsuario('${docu.id}')">Ver links</button>
+          <button onclick="eliminarUsuario('${docu.id}')" style="background:#d9534f">Eliminar usuario</button>
+          <hr>
+        `;
+        lista.appendChild(div);
+      });
+    }
+
+    async function verUsuario(uid) {
+      window.location.href = `ver_usuario.html?uid=${uid}`;
+    }
+
+    async function eliminarUsuario(uid) {
+      if (!confirm("¿Seguro que deseas eliminar este usuario?")) return;
+      await deleteDoc(doc(db, "users", uid));
+      alert("Usuario eliminado");
+      cargarUsuarios();
+    }
+
+    function salir() {
+      signOut(auth);
+    }
+
+    window.verUsuario = verUsuario;
+    window.eliminarUsuario = eliminarUsuario;
+    window.salir = salir;
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    #panel {
+      background: white;
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    .usuario-item button {
+      margin-right: 10px;
+      padding: 6px 12px;
+      border: none;
+      color: white;
+      background: #0275d8;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h2>Panel de Moderación</h2>
+    <p>Administrador: <strong id="adminEmail"></strong></p>
+    <button onclick="salir()">Cerrar sesión</button>
+
+    <h3>Usuarios registrados:</h3>
+    <div id="usuariosLista">Cargando...</div>
+  </div>
+</body>
+</html>

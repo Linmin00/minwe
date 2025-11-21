@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil - Linktree Style</title>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
+</head>
+<body class="bg-gray-100 min-h-screen flex justify-center p-4">
+
+  <div class="w-full max-w-md bg-white shadow-xl rounded-2xl p-6 mt-10">
+    <h2 class="text-2xl font-bold text-center mb-4">Configuración de Perfil</h2>
+
+    <!-- Mostrar correo del usuario -->
+    <p id="userEmail" class="text-center text-sm text-gray-500 mb-4"></p>
+
+    <!-- Formulario para agregar links -->
+    <div>
+      <label class="block font-semibold mb-1">Título del link</label>
+      <input id="titulo" type="text" class="w-full p-2 border rounded mb-3" placeholder="Ejemplo: Mi Instagram" />
+
+      <label class="block font-semibold mb-1">URL</label>
+      <input id="url" type="text" class="w-full p-2 border rounded mb-3" placeholder="https://..." />
+
+      <button onclick="agregarLink()" class="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600">Agregar link</button>
+    </div>
+
+    <h3 class="text-xl font-bold mt-6 mb-2">Mis Links</h3>
+    <div id="listaLinks" class="space-y-3"></div>
+  </div>
+
+  <script>
+    // CONFIGURACIÓN FIREBASE (REEMPLAZA CON LA TUYA)
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_AUTH_DOMAIN",
+      projectId: "TU_PROJECT_ID",
+      storageBucket: "TU_STORAGE_BUCKET",
+      messagingSenderId: "TU_MSG_ID",
+      appId: "TU_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let UID = null;
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        location.href = "login.html";
+      } else {
+        UID = user.uid;
+        document.getElementById("userEmail").innerText = `Sesión iniciada: ${user.email}`;
+        cargarLinks();  // cargar links existentes del usuario
+      }
+    });
+
+    // Agregar un link nuevo al perfil
+    function agregarLink() {
+      const titulo = document.getElementById("titulo").value.trim();
+      const url = document.getElementById("url").value.trim();
+
+      if (!titulo || !url) {
+        alert("Completa ambos campos");
+        return;
+      }
+
+      db.collection("usuarios").doc(UID).collection("links").add({
+        titulo,
+        url
+      }).then(() => {
+        document.getElementById("titulo").value = "";
+        document.getElementById("url").value = "";
+        cargarLinks();
+      });
+    }
+
+    // Cargar los links del usuario
+    function cargarLinks() {
+      const lista = document.getElementById("listaLinks");
+      lista.innerHTML = "Cargando...";
+
+      db.collection("usuarios").doc(UID).collection("links")
+        .get().then(snapshot => {
+          lista.innerHTML = "";
+
+          snapshot.forEach(doc => {
+            const data = doc.data();
+
+            lista.innerHTML += `
+              <div class='p-3 border rounded-lg flex justify-between items-center'>
+                <div>
+                  <p class='font-semibold'>${data.titulo}</p>
+                  <a href='${data.url}' target='_blank' class='text-blue-600 text-sm underline'>${data.url}</a>
+                </div>
+                <button onclick="eliminarLink('${doc.id}')" class='text-red-500 font-bold'>X</button>
+              </div>
+            `;
+          });
+        });
+    }
+
+    // Eliminar link individual
+    function eliminarLink(id) {
+      db.collection("usuarios").doc(UID).collection("links").doc(id).delete()
+      .then(() => cargarLinks());
+    }
+
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perfil — Minwe</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#6ee7b7; --muted:#9ca3af; --glass:rgba(255,255,255,0.05);
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto;
+    }
+    body{margin:0;background:linear-gradient(180deg,#071025,#071a2b);color:#e6eef6;padding:30px;display:flex;justify-content:center}
+    .page{width:100%;max-width:520px;text-align:center}
+    .avatar{width:110px;height:110px;border-radius:50%;margin:0 auto;background:#0d1628;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:var(--accent);overflow:hidden}
+    .name{margin-top:14px;font-size:22px;font-weight:600}
+    .handle{color:var(--muted);font-size:13px;margin-bottom:20px}
+    .links{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+    .link-btn{background:var(--glass);padding:14px 18px;border-radius:14px;text-decoration:none;color:#e6eef6;font-weight:600;display:flex;align-items:center;justify-content:center}
+    .link-btn:hover{background:rgba(255,255,255,0.08)}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="avatar" id="avatar"></div>
+    <div class="name" id="name"></div>
+    <div class="handle" id="handle"></div>
+
+    <div class="links" id="links"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgQzIypSMmBOgoZTJkor-ihKa209raUDs",
+      authDomain: "minwe-8181.firebaseapp.com",
+      projectId: "minwe-8181",
+      storageBucket: "minwe-8181.firebasestorage.app",
+      messagingSenderId: "760760727664",
+      appId: "1:760760727664:web:731c6fd8d6794de0861cb5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadProfile(){
+      const params = new URLSearchParams(location.search);
+      const handle = params.get("handle");
+      if(!handle){ document.body.innerHTML = "<h2>No se especificó handle.</h2>"; return; }
+
+      const q = query(collection(db, "profiles"), where("handle", "==", handle));
+      const snap = await getDocs(q);
+      if(snap.empty){ document.body.innerHTML = "<h2>Usuario no encontrado.</h2>"; return; }
+
+      const data = snap.docs[0].data();
+
+      document.documentElement.style.setProperty('--accent', data.color || '#6ee7b7');
+
+      const avatar = document.getElementById('avatar');
+      const name = document.getElementById('name');
+      const handleEl = document.getElementById('handle');
+      const links = document.getElementById('links');
+
+      // avatar
+      if(data.avatar){
+        avatar.style.backgroundImage = `url(${data.avatar})`;
+        avatar.style.backgroundSize = 'cover';
+        avatar.textContent = '';
+      } else {
+        avatar.textContent = (data.displayName || '').split(' ').map(x => x[0]).join('').substring(0,2);
+      }
+
+      name.textContent = data.displayName;
+      handleEl.textContent = `https://minwe/${data.handle}`;
+
+      links.innerHTML = '';
+      (data.links || []).forEach(l =>{
+        const a = document.createElement('a');
+        a.className = 'link-btn';
+        a.href = l.url;
+        a.target = '_blank';
+        a.textContent = l.title;
+        links.appendChild(a);
+      });
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

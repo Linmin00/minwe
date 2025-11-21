@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Minwe — Link personalizado</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#6ee7b7; --muted:#9ca3af; --glass:rgba(255,255,255,0.03);
+      --btn-h:48px; --radius:14px; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071025 0%, #071a2b 100%);color: #e6eef6}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:48px}
+    .card{width:100%;max-width:520px;background:var(--card);padding:28px;border-radius:22px;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .header{text-align:center;margin-bottom:18px}
+    .brand{font-size:28px;font-weight:700;color:var(--accent);letter-spacing:0.6px}
+    .subtitle{color:var(--muted);margin-top:6px;font-size:13px}
+
+    /* Profile preview */
+    .profile{display:flex;flex-direction:column;align-items:center;margin:18px 0}
+    .avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#0b1220,#0b1830);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:var(--accent);overflow:hidden}
+    .name{margin-top:12px;font-size:20px;font-weight:600}
+    .handle{color:var(--muted);font-size:13px}
+
+    /* Links */
+    .links{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+    .link-btn{display:block;text-decoration:none;padding:12px 16px;border-radius:12px;background:var(--glass);color:#e6eef6;text-align:center;font-weight:600;min-height:var(--btn-h);display:flex;align-items:center;justify-content:center}
+    .link-btn .favicon{width:24px;height:24px;border-radius:6px;background:#071427;margin-right:10px;display:inline-block}
+
+    .small{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+    .small a{color:var(--accent);text-decoration:none;margin-left:8px}
+
+    /* Footer controls */
+    .controls{display:flex;justify-content:center;margin-top:16px;gap:10px}
+    .btn{background:var(--accent);color:#062024;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent)}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.show{display:flex}
+    .panel{width:100%;max-width:760px;background:#071426;padding:20px;border-radius:12px}
+    label{display:block;color:var(--muted);font-size:13px;margin-top:12px}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#e6eef6;margin-top:6px}
+    .row{display:flex;gap:10px}
+    .row .col{flex:1}
+    .links-list{margin-top:10px}
+    .links-list .item{display:flex;gap:8px;align-items:center;margin-top:6px}
+    .links-list .item input{flex:1}
+    .danger{background:#ff4d4f}
+
+    @media(max-width:520px){.card{border-radius:16px;padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="app">
+      <div class="header">
+        <div class="brand">minwe</div>
+        <div class="subtitle">
+      </div>
+
+      <!-- Perfil preview -->
+      <div class="profile" id="profilePreview">
+        <div class="avatar" id="avatarPreview">M</div>
+        <div class="name" id="displayName"></div>
+        <div class="handle" id="userHandle">https://minwe/<span id="handleText">usuario</span></div>
+      </div>
+
+      <!-- Links area -->
+      <div class="links" id="linksArea">
+        
+      </div>
+
+      <div class="small">¿Quieres editar tu página? <a href="#" id="openAuth"></a></div>
+
+      <div class="controls">
+        <button class="btn ghost" id="previewPublic">Abrir vista pública</button>
+        <button class="btn" id="openAuthBtn">Iniciar sesión / Registrarse</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Auth + Profile editor -->
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Cuenta y Configuración</h3>
+        <div>
+          <button class="btn ghost" id="signOutBtn" style="display:none">Cerrar sesión</button>
+          <button class="btn" id="closeModal">Cerrar</button>
+        </div>
+      </div>
+
+      <div id="authArea" style="margin-top:12px">
+        <div id="authForms">
+          <label>Email</label>
+          <input id="email" type="email" placeholder="correo@ejemplo.com" />
+          <label>Contraseña</label>
+          <input id="password" type="password" placeholder="Contraseña (mín 6)" />
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn" id="registerBtn">Registrarse</button>
+            <button class="btn ghost" id="loginBtn">Iniciar sesión</button>
+          </div>
+        </div>
+
+        <div id="editor" style="display:none;margin-top:14px">
+          <label>Nombre mostrado</label>
+          <input id="displayNameInput" type="text" placeholder="Tu nombre" />
+
+          <label>Handle / url (solo letras, números y guion bajos)</label>
+          <input id="handleInput" type="text" placeholder="mi_handle" />
+
+          <label>Avatar (URL)</label>
+          <input id="avatarInput" type="url" placeholder="https://... (opcional)" />
+
+          <label>Color acento</label>
+          <input id="colorInput" type="color" value="#6ee7b7" />
+
+          <label>Agregar link</label>
+          <div class="row">
+            <input id="linkTitle" placeholder="Texto botón (YouTube, Instagram...)" />
+            <input id="linkUrl" placeholder="https://..." />
+            <button class="btn" id="addLinkBtn">Agregar</button>
+          </div>
+
+          <div class="links-list" id="linksEditor"></div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" id="saveProfile">Guardar</button>
+            <button class="btn ghost" id="openMyPublic">Ver mi página pública</button>
+            <button class="btn" id="moderatorOpen" style="display:none">Abrir modo moderador</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App logic -->
+  <script type="module">
+    // Firebase SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgQzIypSMmBOgoZTJkor-ihKa209raUDs",
+      authDomain: "minwe-8181.firebaseapp.com",
+      projectId: "minwe-8181",
+      storageBucket: "minwe-8181.firebasestorage.app",
+      messagingSenderId: "760760727664",
+      appId: "1:760760727664:web:731c6fd8d6794de0861cb5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // UI refs
+    const modal = document.getElementById('modal');
+    const openAuthBtn = document.getElementById('openAuthBtn');
+    const openAuth = document.getElementById('openAuth');
+    const closeModal = document.getElementById('closeModal');
+    const registerBtn = document.getElementById('registerBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const authForms = document.getElementById('authForms');
+    const editor = document.getElementById('editor');
+    const signOutBtn = document.getElementById('signOutBtn');
+
+    const displayNameInput = document.getElementById('displayNameInput');
+    const handleInput = document.getElementById('handleInput');
+    const avatarInput = document.getElementById('avatarInput');
+    const colorInput = document.getElementById('colorInput');
+    const linkTitle = document.getElementById('linkTitle');
+    const linkUrl = document.getElementById('linkUrl');
+    const addLinkBtn = document.getElementById('addLinkBtn');
+    const linksEditor = document.getElementById('linksEditor');
+    const saveProfile = document.getElementById('saveProfile');
+    const openMyPublic = document.getElementById('openMyPublic');
+    const moderatorOpen = document.getElementById('moderatorOpen');
+
+    const avatarPreview = document.getElementById('avatarPreview');
+    const displayNameEl = document.getElementById('displayName');
+    const handleText = document.getElementById('handleText');
+    const linksArea = document.getElementById('linksArea');
+    const previewPublic = document.getElementById('previewPublic');
+
+    // local state
+    let currentUser = null;
+    let profileData = {displayName: '', handle: '', avatar: '', color: '#6ee7b7', links: []};
+
+    // modal open
+    openAuthBtn.onclick = () => modal.classList.add('show');
+    openAuth.onclick = (e) => { e.preventDefault(); modal.classList.add('show'); };
+    closeModal.onclick = () => modal.classList.remove('show');
+
+    // register
+    registerBtn.onclick = async () => {
+      const email = emailInput.value.trim();
+      const pass = passwordInput.value;
+      if(!email || pass.length < 6){alert('Ingresa email y contraseña (mín 6).'); return}
+      try{
+        const res = await createUserWithEmailAndPassword(auth, email, pass);
+        alert('Cuenta creada. Ahora puedes configurar tu página.');
+      }catch(e){console.error(e);alert(e.message)}
+    };
+
+    // login
+    loginBtn.onclick = async () => {
+      const email = emailInput.value.trim();
+      const pass = passwordInput.value;
+      if(!email || pass.length < 6){alert('Ingresa email y contraseña.'); return}
+      try{
+        await signInWithEmailAndPassword(auth, email, pass);
+      }catch(e){console.error(e);alert(e.message)}
+    };
+
+    signOutBtn.onclick = async () => { await signOut(auth); };
+
+    // auth change
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if(user){
+        // show editor
+        authForms.style.display = 'none'; editor.style.display = 'block'; signOutBtn.style.display = 'inline-block';
+        // load profile data from Firestore
+        const docRef = doc(db, 'profiles', user.uid);
+        const snap = await getDoc(docRef);
+        if(snap.exists()){
+          profileData = snap.data();
+        } else {
+          // create default
+          profileData = {displayName: user.email.split('@')[0], handle: user.email.split('@')[0], avatar: '', color: '#6ee7b7', links: []};
+          await setDoc(docRef, profileData);
+        }
+        // moderator button visibility
+        if(user.email === 'linmin0uo@gmail.com') moderatorOpen.style.display = 'inline-block'; else moderatorOpen.style.display = 'none';
+        renderEditor(); renderPreview();
+      } else {
+        authForms.style.display = 'block'; editor.style.display = 'none'; signOutBtn.style.display = 'none';
+        profileData = {displayName:'Minwe User', handle:'usuario', avatar:'', color:'#6ee7b7', links:[]};
+        renderPreview();
+      }
+    });
+
+    // editor functions
+    function renderEditor(){
+      displayNameInput.value = profileData.displayName || '';
+      handleInput.value = profileData.handle || '';
+      avatarInput.value = profileData.avatar || '';
+      colorInput.value = profileData.color || '#6ee7b7';
+      linksEditor.innerHTML = '';
+      (profileData.links||[]).forEach((l, i)=>{
+        const div = document.createElement('div'); div.className='item';
+        const title = document.createElement('input'); title.value = l.title || ''; title.placeholder='Texto';
+        const url = document.createElement('input'); url.value = l.url || ''; url.placeholder='https://...';
+        const del = document.createElement('button'); del.className='btn ghost'; del.textContent='Eliminar';
+        del.onclick = ()=>{ profileData.links.splice(i,1); renderEditor(); };
+        div.appendChild(title); div.appendChild(url); div.appendChild(del);
+        linksEditor.appendChild(div);
+        // live update
+        title.oninput = ()=> profileData.links[i].title = title.value;
+        url.oninput = ()=> profileData.links[i].url = url.value;
+      });
+    }
+
+    addLinkBtn.onclick = ()=>{
+      const t = linkTitle.value.trim(); const u = linkUrl.value.trim();
+      if(!t||!u){alert('Agregar texto y URL del link');return}
+      profileData.links.push({title:t,url:u}); linkTitle.value=''; linkUrl.value=''; renderEditor();
+    };
+
+    saveProfile.onclick = async ()=>{
+      if(!currentUser){alert('Debes iniciar sesión.'); return}
+      // basic validation for handle
+      const h = handleInput.value.trim(); if(!h.match(/^[a-zA-Z0-9_\-]+$/)){alert('Handle inválido. Solo letras, números, guion o guion bajo.'); return}
+      profileData.displayName = displayNameInput.value.trim()||profileData.displayName;
+      profileData.handle = h;
+      profileData.avatar = avatarInput.value.trim();
+      profileData.color = colorInput.value;
+      const docRef = doc(db,'profiles', currentUser.uid);
+      await setDoc(docRef, profileData);
+      alert('Perfil guardado.'); renderPreview();
+    };
+
+    // preview render
+    function renderPreview(){
+      // name, handle, avatar
+      displayNameEl.textContent = profileData.displayName || 'Minwe User';
+      handleText.textContent = profileData.handle || 'usuario';
+      avatarPreview.textContent = profileData.avatar ? '' : userHandle.slice(0,1).toUpperCase();
+      if(profileData.avatar){ avatarPreview.style.backgroundImage = `url(${profileData.avatar})`; avatarPreview.style.backgroundSize='cover'; avatarPreview.textContent=''; } else { avatarPreview.style.backgroundImage=''; }
+      // links
+      linksArea.innerHTML='';
+      (profileData.links||[]).forEach(l=>{
+        const a=document.createElement('a'); a.className='link-btn'; a.href = l.url; a.target='_blank';
+        a.innerHTML = `<span class='favicon'></span>${escapeHtml(l.title)}`;
+        linksArea.appendChild(a);
+      });
+    }
+
+    // helper
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, (c)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]||c)); }
+
+    // open public preview
+    previewPublic.onclick = ()=>{
+      // open perfil.html with query param uid or handle (we'll use handle)
+      const handle = profileData.handle || 'usuario';
+      window.open(`perfil.html?handle=${encodeURIComponent(handle)}`, '_blank');
+    };
+
+    openMyPublic.onclick = ()=> previewPublic.onclick();
+
+    // moderator open
+    moderatorOpen.onclick = ()=>{ window.open('admin.html','_blank'); };
+
+    // Admin quick-access from login area if the login email is the admin email
+    moderatorOpen.style.display='none';
+
+    // small: open public from main view clicking
+    document.getElementById('sampleLink').onclick = (e)=>{ e.preventDefault(); alert('Este es un ejemplo. Para ver la página real abre tu vista pública después de guardar tu perfil.'); };
+
+    // on load, render default preview
+    renderPreview();
+
+  </script>
+</body>
+</html>
